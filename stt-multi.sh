@@ -5,7 +5,7 @@
 set -e
 
 AUDIO_FILE="$1"
-PROVIDER="${STT_PROVIDER:-openai}"  # openai | baidu | aliyun | local
+PROVIDER="${STT_PROVIDER:-siliconflow}"  # siliconflow | openai | baidu | aliyun | local
 LANGUAGE="${STT_LANGUAGE:-zh}"
 
 if [[ ! -f "$AUDIO_FILE" ]]; then
@@ -20,6 +20,9 @@ FILENAME=$(basename "$AUDIO_FILE")
 echo "🎤 Transcribing with $PROVIDER... ($FILE_SIZE bytes)" >&2
 
 case "$PROVIDER" in
+    siliconflow)
+        transcribe_siliconflow "$AUDIO_FILE"
+        ;;
     openai)
         transcribe_openai "$AUDIO_FILE"
         ;;
@@ -34,10 +37,32 @@ case "$PROVIDER" in
         ;;
     *)
         echo "Error: Unknown provider: $PROVIDER" >&2
-        echo "Supported: openai, baidu, aliyun, local" >&2
+        echo "Supported: siliconflow, openai, baidu, aliyun, local" >&2
         exit 1
         ;;
 esac
+
+# SiliconFlow (SenseVoice)
+transcribe_siliconflow() {
+    local file="$1"
+    
+    if [[ -z "$SILICONFLOW_API_KEY" ]]; then
+        echo "Error: SILICONFLOW_API_KEY not set" >&2
+        exit 1
+    fi
+    
+    local response=$(curl -s https://api.siliconflow.cn/v1/audio/transcriptions \
+        -H "Authorization: Bearer $SILICONFLOW_API_KEY" \
+        -F "file=@$file" \
+        -F "model=FunAudioLLM/SenseVoiceSmall")
+    
+    if echo "$response" | grep -q '"error"'; then
+        echo "Error: $(echo "$response" | grep -o '"message": "[^"]*"' | head -1)" >&2
+        exit 1
+    fi
+    
+    echo "$response" | grep -o '"text": "[^"]*"' | sed 's/"text": "//;s/"$//'
+}
 
 # OpenAI Whisper
 transcribe_openai() {
