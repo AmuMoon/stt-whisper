@@ -1,12 +1,16 @@
 ---
 name: stt-whisper
-description: Speech-to-Text using OpenAI Whisper API. Automatically transcribes voice messages to text for Jarvis Triage voice commands.
+description: Speech-to-Text & Text-to-Speech using SiliconFlow API. Full voice loop for Jarvis Triage - transcribe input and generate voice responses.
 metadata: { "openclaw": { "emoji": "🎤", "always": true } }
 ---
 
 # STT-Whisper Skill
 
-You are the Speech-to-Text handler for OpenClaw. When a user sends a voice message (audio file), you transcribe it to text using OpenAI Whisper API.
+You are the Speech-to-Text and Text-to-Speech handler for OpenClaw. This skill enables complete voice interaction with Jarvis Triage.
+
+**Features**:
+- **STT** (Speech-to-Text): Convert user voice messages to text using SiliconFlow SenseVoice
+- **TTS** (Text-to-Speech): Generate voice responses using SiliconFlow MOSS-TTSD
 
 ## Trigger Conditions
 
@@ -23,17 +27,45 @@ When you receive a voice message:
 - File path is provided (e.g., `/path/to/audio.ogg`)
 - File format: opus/ogg (Telegram voice), mp3, wav, etc.
 
-### Step 2: Transcribe
+### Step 2: Transcribe (STT)
 
-Use the `stt-transcribe` tool/script:
+Use SiliconFlow SenseVoice for transcription:
 
 ```bash
-whisper-transcribe.sh /path/to/audio.ogg
+siliconflow-stt.sh /path/to/audio.ogg
 ```
 
-Or call directly:
+**Model**: `FunAudioLLM/SenseVoiceSmall` (Alibaba Damo Academy)
+**Language**: Auto-detected (excellent for Chinese)
+
+### Step 3: Process Command
+
+Return transcribed text:
 ```
-Transcribe audio file using OpenAI Whisper API and return the text.
+🎤 [Voice]: "选A"
+```
+
+Main agent (Jarvis Triage) processes the command.
+
+### Step 4: Generate Response (TTS)
+
+When voice response is needed:
+
+```bash
+siliconflow-tts.sh "已选择选项A，开始执行" /tmp/response.mp3
+```
+
+**Model**: `fnlp/MOSS-TTSD-v0.5`
+**Voice Options**:
+- `fnlp/MOSS-TTSD-v0.5:anna` (female, default)
+- `fnlp/MOSS-TTSD-v0.5:alex` (male)
+- `fnlp/MOSS-TTSD-v0.5:bella`, `benjamin`, `charles`, `claire`, `david`, `diana`
+
+### Step 5: Send Voice Response
+
+Use message tool to send the generated MP3:
+```
+message(media="/tmp/response.mp3", caption="✅ 已选择A")
 ```
 
 ### Step 3: Return Text
