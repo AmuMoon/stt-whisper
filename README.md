@@ -82,16 +82,61 @@ export STT_PROVIDER=local
 
 ## Files
 
+### Core Scripts
 - `siliconflow-stt.sh` - SiliconFlow STT (recommended)
 - `stt-multi.sh` - Multi-provider script (default: siliconflow)
 - `whisper-transcribe.sh` - OpenAI Whisper only
+
+### TTS & Voice (NEW)
+- `siliconflow-tts.sh` - SiliconFlow TTS with auto-cleanup & text optimization
+- `text-preprocess.sh` - Remove URLs/paths for better voice output
+- `cleanup-media.sh` - Auto-clean old media files
+- `VOICE-CONTENT-GUIDE.md` - TTS content optimization guide
+
+### Documentation
 - `PROVIDERS.md` - Detailed provider comparison
 - `SILICONFLOW.md` - SiliconFlow quick start
-- `INTEGRATION.md` - Jarvis Triage integration guide
+- `INTEGRATION.md` - Jarvis Triage integration
 - `SKILL.md` - OpenClaw skill definition
+
+## 🎙️ TTS Features (New)
+
+### Automatic Media Cleanup
+
+Prevent disk space issues on Mac mini:
+
+```bash
+# View cleanup config
+cat cleanup.conf
+
+# Dry-run to see what would be deleted
+./cleanup-media.sh --dry-run
+
+# Clean up now
+./cleanup-media.sh
+
+# Emergency: delete all
+./cleanup-media.sh --all
+```
+
+Default settings (retain 20 files, 7 days max, auto-cleanup after TTS).
+
+### TTS Content Optimization
+
+URLs and file paths are useless in voice output. Automatic preprocessing:
+
+```bash
+# Before: "部署完成: https://example.com"
+# After:  "部署完成，网站已上线"
+
+./text-preprocess.sh "Your text with URLs"
+```
+
+See `VOICE-CONTENT-GUIDE.md` for optimization principles.
 
 ## Documentation
 
 - See `SILICONFLOW.md` for SiliconFlow quick start (you already have an account!)
 - See `PROVIDERS.md` for detailed provider comparison
 - See `INTEGRATION.md` for Jarvis Triage integration
+- See `VOICE-CONTENT-GUIDE.md` for TTS content optimization
