@@ -9,16 +9,14 @@ if [[ ! -f "$AUDIO_FILE" ]]; then
     exit 1
 fi
 
-# Set API key from environment or config
-export OPENAI_API_KEY="${OPENAI_API_KEY:-${WHISPER_API_KEY}}"
-
-if [[ -z "$OPENAI_API_KEY" ]]; then
-    echo "Error: OPENAI_API_KEY not set" >&2
-    exit 1
+# Load config from OpenClaw config
+CONFIG_FILE="$HOME/.openclaw/config.env"
+if [[ -f "$CONFIG_FILE" ]]; then
+    source "$CONFIG_FILE"
 fi
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Transcribe
-"$SCRIPT_DIR/whisper-transcribe.sh" "$AUDIO_FILE" "zh"
+# Transcribe using multi-provider script
+"$SCRIPT_DIR/stt-multi.sh" "$AUDIO_FILE"
